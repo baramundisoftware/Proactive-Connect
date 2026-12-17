@@ -116,7 +116,7 @@ In **Bruno**, you can configure the schema URL in the collection settings so tha
 The authentication endpoint is shared across all regions:
 
 ```
-https://login.baramundi.cloud/login.baramundi.cloud/B2C_1A_SIGNIN/oauth2/v2.0/token
+https://auth.baramundi.cloud/oauth/v2/token
 ```
 
 ### GraphQL API Endpoints
@@ -131,7 +131,7 @@ The GraphQL API endpoint depends on the deployment region. Use the endpoint that
 
 ## 4. Authentication
 
-The baramundi Proactive Connect API uses [OAuth 2.0](https://www.microsoft.com/en-us/security/business/security-101/what-is-oauth) for authentication.
+The baramundi Proactive Connect API uses [OAuth 2.0](https://oauth.net/2/) for authentication.
 
 ### Service-to-Service Communication
 
@@ -147,16 +147,16 @@ For detailed instructions on how to configure API access, refer to the [baramund
 
 ### Requesting an Access Token
 
-To authenticate, send a POST request to the **Azure AD B2C token endpoint** with your client credentials:
+To authenticate, send a POST request to the **token endpoint** with your client credentials:
 
 ```
-POST https://login.baramundi.cloud/login.baramundi.cloud/B2C_1A_SIGNIN/oauth2/v2.0/token
+POST https://auth.baramundi.cloud/oauth/v2/token
 Content-Type: application/x-www-form-urlencoded
 
 grant_type=client_credentials
 &client_id={clientId}
 &client_secret={clientSecret}
-&scope=https://login.baramundi.cloud/app-connect-api/.default
+&scope=openid urn:zitadel:iam:org:project:id:403163937081655932:aud
 ```
 
 The response contains an `access_token` that you include as a **Bearer token** in all subsequent API requests:
@@ -165,7 +165,7 @@ The response contains an `access_token` that you include as a **Bearer token** i
 {
   "access_token": "eyJ0eXAiOiJKV1QiLCJhbGciOi...",
   "token_type": "Bearer",
-  "expires_in": 3600
+  "expires_in": 900
 }
 ```
 
@@ -194,10 +194,10 @@ $body = @{
     grant_type    = 'client_credentials'
     client_id     = '{clientId}'
     client_secret = '{clientSecret}'
-    scope         = 'https://login.baramundi.cloud/app-connect-api/.default'
+    scope         = 'openid urn:zitadel:iam:org:project:id:403163937081655932:aud'
 }
 
-$tokenUrl = "https://login.baramundi.cloud/login.baramundi.cloud/B2C_1A_SIGNIN/oauth2/v2.0/token"
+$tokenUrl = "https://auth.baramundi.cloud/oauth/v2/token"
 $response = Invoke-RestMethod -Uri $tokenUrl -Method Post -Body $body
 $token    = $response.access_token
 
@@ -257,7 +257,7 @@ $body = @{
     grant_type    = 'client_credentials'
     client_id     = $creds.ClientId
     client_secret = $creds.ClientSecret
-    scope         = 'https://login.baramundi.cloud/app-connect-api/.default'
+    scope         = 'openid urn:zitadel:iam:org:project:id:403163937081655932:aud'
 }
 ```
 

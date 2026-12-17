@@ -85,7 +85,7 @@ try {
     Set-Secret -Name ProactiveSecret -Vault ProactiveSecret -Secret $creds
     Write-Host "Credentials saved to vault 'ProactiveSecret'." -ForegroundColor Green
 }
-$tokenUrl = 'https://login.baramundi.cloud/login.baramundi.cloud/B2C_1A_SIGNIN/oauth2/v2.0/token'
+$tokenUrl = 'https://auth.baramundi.cloud/oauth/v2/token'
 
 # Request a Bearer Token via OAuth2 Client Credentials Grant (POST)
 Write-Host "`n--- Authentication: Requesting Bearer Token ---" -ForegroundColor Cyan
@@ -93,7 +93,7 @@ $body = @{
     grant_type    = 'client_credentials'
     client_id     = $creds.ClientId
     client_secret = $creds.ClientSecret
-    scope         = 'https://login.baramundi.cloud/app-connect-api/.default'
+    scope         = 'openid urn:zitadel:iam:org:project:id:403163937081655932:aud'
 }
 
 $tokenResponse = Invoke-RestMethod -Uri $tokenUrl -Method Post -Body $body
@@ -124,7 +124,7 @@ $companies = Invoke-GraphQL -Url $graphqlUrl -Headers $headers -Query @'
   company {
     availableToMe(first: 5) {
       totalCount
-      nodes { id, name, industry, email }
+      nodes { id, name, industry }
     }
   }
 }
@@ -251,20 +251,18 @@ $endpointDetail = Invoke-GraphQL -Url $graphqlUrl -Headers $headers -Query @"
         detectionRate, isIgnored, lastDetection, status
         factors { category, impactOnScore, metric }
       }
-      packages {
+      packageStatus
+      managedApplications {
         totalCount
-        edges {
-          cursor
-          node {
-            availableVersion, id
-            installedVersion, packageId, packageName, publisher, targetState
+        nodes {
+          id, managedApplicationId, managedApplicationName, publisher
+          latestApprovedVersion, pinnedVersion, targetState, currentState
+          managedApplicationInstances {
+            name, version, currentState
+            errorReason, errorCode, extendedErrorCode, extendedErrorMessage
           }
         }
-        nodes {
-          availableVersion, id
-          installedVersion, packageId, packageName, publisher, targetState
-        }
-        pageInfo { endCursor, hasNextPage, hasPreviousPage, startCursor }
+        pageInfo { endCursor, hasNextPage }
       }
       performance {
         battery {
